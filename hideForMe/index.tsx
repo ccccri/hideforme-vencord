@@ -451,7 +451,7 @@ const messageMenu: NavContextMenuPatchCallback = (children, { message }) => {
 export default definePlugin({
     name: "HideForMe",
     description: "Hide single messages or clear a whole chat only for you, with a history to restore them. Local only: nothing changes for other people.",
-    authors: [{ name: "cri", id: 0n }],
+    authors: [{ name: "ccccri", id: 0n }],
     dependencies: ["ChatInputButtonAPI", "MessagePopoverAPI"],
     contextMenus: { message: messageMenu },
 

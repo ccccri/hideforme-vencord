@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Message lists still carry data-list-id",
+    "kind": "js",
+    "pattern": "KE:\"data-list-id\"|\"data-list-id\""
+  },
+  {
+    "name": "The chat column is still a \"chatContent_\" element",
+    "kind": "css",
+    "pattern": "\\.chatContent_[\\w-]+\\{"
+  },
+  {
+    "name": "Usernames in messages still have a \"username_\" class",
+    "kind": "css",
+    "pattern": "\\.username_[\\w-]+\\{"
+  }
+]

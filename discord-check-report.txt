@@ -1,0 +1,3 @@
+Discord build 697750
+
+- Message rows are still "chat-messages-<channel>-<message>": "chat-messages" matches no js file

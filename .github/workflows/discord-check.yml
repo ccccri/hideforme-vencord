@@ -1,0 +1,50 @@
+name: Discord update check
+
+# Discord ships new builds every few hours and changes its code. This downloads the current web app and checks
+# that the plugin's patches still apply. If they don't, it opens an issue (GitHub then emails the owner);
+# when they apply again the issue is closed.
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the plugin against Discord's current code
+        id: check
+        run: |
+          code=0
+          node tools/check-discord.mjs hideForMe/index.tsx --needs tools/needs.json || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Open or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          gh label create discord-update --color d93f0b --description "Discord changed and a patch no longer applies" --force
+          open=$(gh issue list --label discord-update --state open --json number --jq '.[0].number // empty')
+          if [ "$CODE" = "3" ]; then
+            echo "::warning::Could not download Discord's web app; nothing to report"
+            exit 0
+          fi
+          if [ "$CODE" = "0" ]; then
+            [ -n "$open" ] && gh issue close "$open" --comment "Works again with Discord's current build."
+            exit 0
+          fi
+          if [ -n "$open" ]; then
+            echo "::warning::Still broken; see issue #$open"
+            exit 0
+          fi
+          { echo "Discord changed and this plugin no longer fits. @ccccri"; echo; cat discord-check-report.txt; echo;
+            echo "Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"; } > issue.md
+          gh issue create --title "Discord update broke the plugin" --label discord-update --body-file issue.md
+          exit 1
